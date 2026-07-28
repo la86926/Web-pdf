@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>Web PDF — Convierte una web en PDF</title>
+  <style>
+    :root{
+      --bg:#f5f5f7;--surface:rgba(255,255,255,.88);--text:#1d1d1f;--muted:#6e6e73;
+      --subtle:#86868b;--line:rgba(0,0,0,.09);--blue:#0071e3;--green:#248a3d;
+      --red:#d70015;--shadow:0 24px 70px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04)
+    }
+    *{box-sizing:border-box}
+    html{background:var(--bg)}
+    body{
+      margin:0;min-height:100vh;color:var(--text);
+      background:radial-gradient(circle at 50% 8%,rgba(126,178,255,.15),transparent 34rem),var(--bg);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+      -webkit-font-smoothing:antialiased
+    }
+    button,input{font:inherit}
+    main{min-height:100vh;display:flex;flex-direction:column}
+    header{
+      width:min(calc(100% - 32px),1120px);height:72px;margin:auto auto 0;
+      display:flex;align-items:center;justify-content:space-between
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.02em}
+    .mark{
+      width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#fff;
+      background:linear-gradient(145deg,#2f8df4,#0067d9);
+      box-shadow:0 5px 14px rgba(0,113,227,.24),inset 0 1px rgba(255,255,255,.35)
+    }
+    .mark svg,.globe svg,.download svg,.features svg{
+      width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;
+      stroke-linecap:round;stroke-linejoin:round
+    }
+    .privacy{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+    .privacy i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(36,138,61,.1)}
+    .hero{width:min(calc(100% - 32px),760px);margin:auto;padding:64px 0 72px;text-align:center}
+    .eyebrow{
+      display:inline-flex;margin-bottom:18px;padding:6px 12px;border:1px solid rgba(0,113,227,.15);
+      border-radius:999px;background:rgba(0,113,227,.07);color:var(--blue);
+      font-size:12px;font-weight:650;letter-spacing:.09em;text-transform:uppercase
+    }
+    h1{max-width:720px;margin:0 auto;font-size:clamp(42px,7.5vw,72px);line-height:.98;letter-spacing:-.058em;font-weight:700}
+    .intro{max-width:580px;margin:24px auto 36px;color:var(--muted);font-size:clamp(17px,2.3vw,20px);line-height:1.5;letter-spacing:-.018em}
+    form{
+      width:min(100%,630px);margin:auto;padding:20px;border:1px solid rgba(255,255,255,.9);
+      border-radius:28px;background:var(--surface);box-shadow:var(--shadow);
+      backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);text-align:left
+    }
+    label{display:block;margin:0 0 9px 3px;color:var(--muted);font-size:12px;font-weight:600}
+    .input{
+      height:58px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;
+      border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.92);
+      transition:border-color .18s,box-shadow .18s
+    }
+    .input:focus-within{border-color:rgba(0,113,227,.58);box-shadow:0 0 0 4px rgba(0,113,227,.11)}
+    .globe{width:22px;height:22px;color:var(--subtle);flex:0 0 auto}
+    input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:16px}
+    input::placeholder{color:#a1a1a6}
+    .clear{width:30px;height:30px;border:0;border-radius:50%;background:#e8e8ed;color:#6e6e73;cursor:pointer;font-size:20px;line-height:1}
+    .download{
+      width:100%;min-height:54px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px;
+      border:0;border-radius:16px;background:var(--blue);color:#fff;cursor:pointer;font-weight:650;
+      box-shadow:inset 0 1px rgba(255,255,255,.24),0 8px 22px rgba(0,113,227,.21);
+      transition:transform .14s,background .18s,opacity .18s
+    }
+    .download:active:not(:disabled){transform:scale(.985)}
+    .download:disabled{opacity:.46;cursor:default;box-shadow:none}
+    .spinner{width:19px;height:19px;border:2px solid rgba(255,255,255,.42);border-top-color:#fff;border-radius:50%;animation:spin .75s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .status{min-height:20px;margin:12px 3px -4px;color:var(--green);font-size:12px;text-align:center}
+    .status.error{color:var(--red)}
+    .features{margin:30px auto 0;display:flex;justify-content:center;gap:30px;color:var(--muted)}
+    .features div{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap}
+    .features svg{width:18px;height:18px;color:var(--subtle)}
+    footer{
+      width:min(calc(100% - 32px),1120px);margin:0 auto;padding:18px 0 26px;display:flex;
+      justify-content:space-between;gap:20px;border-top:1px solid var(--line);color:var(--subtle);font-size:11px
+    }
+    @media(max-width:640px){
+      header{height:62px}.privacy{font-size:0}.hero{padding:48px 0 56px}
+      h1{font-size:clamp(39px,13vw,54px)}form{padding:14px;border-radius:22px}
+      .features{gap:16px;overflow-x:auto;justify-content:flex-start;padding:0 3px 4px}
+      footer{flex-direction:column;gap:5px}
+    }
+    @media(prefers-color-scheme:dark){
+      :root{--bg:#08080a;--surface:rgba(28,28,30,.88);--text:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--blue:#2997ff;--shadow:0 26px 80px rgba(0,0,0,.42)}
+      body{background:radial-gradient(circle at 50% 5%,rgba(41,151,255,.16),transparent 32rem),var(--bg)}
+      form{border-color:rgba(255,255,255,.1)}.input{background:rgba(44,44,46,.92)}.clear{background:#3a3a3c;color:#d1d1d6}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7.5 3.5h6l4 4v13h-10z"/><path d="M13.5 3.5v4h4"/><path d="M9.7 15.8h4.7M9.7 12.8h3.2"/></svg>
+        </span>
+        <span>Web PDF</span>
+      </div>
+      <span class="privacy"><i aria-hidden="true"></i>Conversión privada</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">URL a PDF</div>
+      <h1>Convierte una web en un PDF descargable.</h1>
+      <p class="intro">Pega la dirección de una página. Obtendrás un documento limpio, legible y listo para guardar.</p>
+      <form id="form">
+        <label for="url">Dirección de la página</label>
+        <div class="input">
+          <span class="globe" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9S14.6 18.5 12 21c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3Z"/></svg>
+          </span>
+          <input id="url" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://ejemplo.com/articulo" required>
+          <button class="clear" id="clear" type="button" aria-label="Borrar dirección" hidden>×</button>
+        </div>
+        <button class="download" id="download" type="submit" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
+          <span>Descargar PDF</span>
+        </button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="features" aria-label="Características">
+        <div><svg viewBox="0 0 24 24"><path d="M12 3 5.5 6v5.3c0 4.2 2.7 7.9 6.5 9.7 3.8-1.8 6.5-5.5 6.5-9.7V6z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg><span>Sin registro</span></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 3v6l4 2M21 12a9 9 0 1 1-3.1-6.8"/></svg><span>Descarga directa</span></div>
+        <div><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M9.5 11h5M9.5 14h5M9.5 17h3"/></svg><span>Formato A4</span></div>
+      </div>
+    </section>
+    <footer><span>Web PDF</span><span>La página se procesa solo para crear tu descarga.</span></footer>
+  </main>
+  <script>
+    const API="https://web-pdf.beto1232025.chatgpt.site/api/pdf";
+    const form=document.getElementById("form");
+    const input=document.getElementById("url");
+    const clear=document.getElementById("clear");
+    const button=document.getElementById("download");
+    const label=button.querySelector("span");
+    const status=document.getElementById("status");
+    const icon=button.querySelector("svg");
+    const normalize=value=>/^https?:\/\//i.test(value.trim())?value.trim():"https://"+value.trim();
+    const valid=()=>{
+      try{const url=new URL(normalize(input.value));return url.protocol==="http:"||url.protocol==="https:"}
+      catch{return false}
+    };
+    const update=()=>{
+      clear.hidden=!input.value;
+      button.disabled=!valid();
+      status.textContent="";
+      status.className="status"
+    };
+    input.addEventListener("input",update);
+    clear.addEventListener("click",()=>{input.value="";update();input.focus()});
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(!valid())return;
+      button.disabled=true;
+      icon.hidden=true;
+      const spinner=document.createElement("i");
+      spinner.className="spinner";
+      button.prepend(spinner);
+      label.textContent="Creando PDF…";
+      status.textContent="Leyendo la página y preparando el PDF…";
+      try{
+        const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:normalize(input.value)})});
+        if(!response.ok){
+          const data=await response.json().catch(()=>null);
+          throw new Error(data&&data.error?data.error:"No se pudo convertir esta página.")
+        }
+        const blob=await response.blob();
+        const disposition=response.headers.get("Content-Disposition")||"";
+        const match=disposition.match(/filename\*=UTF-8''([^;]+)/i);
+        const name=match?decodeURIComponent(match[1]):"web.pdf";
+        const objectUrl=URL.createObjectURL(blob);
+        const link=document.createElement("a");
+        link.href=objectUrl;link.download=name;document.body.appendChild(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+        status.textContent="PDF descargado."
+      }catch(error){
+        status.textContent=error.message||"No se pudo crear el PDF.";
+        status.className="status error"
+      }finally{
+        spinner.remove();icon.hidden=false;label.textContent="Descargar PDF";button.disabled=!valid()
+      }
+    });
+  </script>
+</body>
+</html>
